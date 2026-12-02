@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ski Runs – mental arithmetic starter</title>
+<style>
+  :root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#f1f5f9;--muted:#94a3b8;--blue:#3b82f6;--amber:#f59e0b;
+        --c1:#d1fae5;--c2:#fef3c7;--c3:#fce7f3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  button,select{font:inherit}
+  .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.5rem .9rem;cursor:pointer;font-weight:600}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--blue);border-color:var(--blue)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#1c1917}
+  .hidden{display:none!important}
+  /* setup */
+  #setup{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+  .card{background:linear-gradient(145deg,#1e293b,#0f172a);border:1px solid var(--line);border-radius:16px;padding:2rem;width:min(520px,100%)}
+  .card h1{margin:0 0 1.2rem;text-align:center;font-size:1.6rem}
+  .row{display:flex;align-items:center;gap:.8rem;margin:.7rem 0}
+  .row label{width:5.5rem;font-weight:700;font-size:.9rem}
+  .row select{flex:1;padding:.55rem;border-radius:8px;border:0;background:#fff;color:#0f172a}
+  .actions{display:flex;gap:.8rem;justify-content:center;margin-top:1.4rem}
+  .hint{text-align:center;color:var(--muted);font-size:.8rem;margin-top:1rem}
+  /* display */
+  #board{padding:1rem 1.5rem 2rem}
+  .bar{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-bottom:1.2rem}
+  .bar .title{margin-right:auto;font-weight:800;font-size:1.2rem}
+  #timer{font-variant-numeric:tabular-nums;font-weight:800;font-size:1.3rem;min-width:4.5rem;text-align:center}
+  #timer.done{color:#f87171;animation:blink .6s infinite alternate}
+  @keyframes blink{to{opacity:.3}}
+  .runs{display:flex;gap:2.5rem;justify-content:center;flex-wrap:wrap}
+  .run{width:clamp(150px,22vw,230px);border-radius:28px;overflow:hidden;background:#fff;color:#0f172a;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .run .head,.run .foot{text-align:center;padding:.8rem .5rem;font-weight:800}
+  .run .head small{display:block;font-size:.7rem;letter-spacing:.08em;color:#475569}
+  .run .head span{font-size:1.5rem}
+  .run .foot{font-size:1.5rem}
+  .run.A .head,.run.A .foot{background:var(--c1)}
+  .run.B .head,.run.B .foot{background:var(--c2)}
+  .run.C .head,.run.C .foot{background:var(--c3)}
+  .step{display:flex;justify-content:space-between;align-items:center;padding:.55rem 1rem;border-top:1px solid #e2e8f0;font-size:clamp(1.1rem,2vw,1.6rem);font-weight:700}
+  .step .op{flex:1;text-align:center}
+  .step .ans{color:#2563eb;font-size:.8em;min-width:3.5em;text-align:right;visibility:hidden}
+  .step .ans.show{visibility:visible}
+  .step.has-ans .op{text-align:left}
+  .foot .final{display:none}
+  .foot.show .final{display:inline}
+  .foot.show .q{display:none}
+  .key{display:none}
+  @media print{
+    body{background:#fff;color:#000}
+    #setup,.bar{display:none!important}
+    .run{box-shadow:none;border:2px solid #000;width:30%}
+    .runs{gap:1rem}
+    .step .ans{visibility:hidden!important}
+    .key{display:block;margin-top:2rem;font-size:.9rem;page-break-inside:avoid}
+    .key h3{margin:0 0 .4rem}
+    .foot .final{display:none!important}.foot .q{display:inline!important}
+  }
+</style>
+</head>
+<body>
+
+<div id="setup">
+  <div class="card">
+    <h1>⛷️ Ski Run Maker</h1>
+    <div class="row"><label for="selA">Ski Run A</label><select id="selA"></select></div>
+    <div class="row"><label for="selB">Ski Run B</label><select id="selB"></select></div>
+    <div class="row"><label for="selC">Ski Run C</label><select id="selC"></select></div>
+    <div class="actions">
+      <button class="btn primary" id="go">▶ Project</button>
+      <button class="btn" id="goPrint">🖨 Print</button>
+    </div>
+    <p class="hint">Each run starts from a number and applies ten steps. Students find the final number.</p>
+  </div>
+</div>
+
+<div id="board" class="hidden">
+  <div class="bar">
+    <span class="title">Ski Runs</span>
+    <select id="tsel" class="btn" title="Timer length">
+      <option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="600">10 min</option>
+    </select>
+    <span id="timer">3:00</span>
+    <button class="btn" id="tstart">⏱ Start</button>
+    <button class="btn" id="tstop">Reset</button>
+    <button class="btn" id="single">Single Answers</button>
+    <button class="btn primary" id="all">All Answers</button>
+    <button class="btn" id="hide">Hide Answers</button>
+    <button class="btn" id="print">🖨 Print</button>
+    <button class="btn" id="back">⚙ Settings</button>
+    <button class="btn amber" id="again">New Questions</button>
+  </div>
+  <div class="runs" id="runs"></div>
+  <div class="key" id="key"></div>
+</div>
+
+<script>
+(function(){
+  const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+  const MINUS="−";
+
+  // Each preset: start(), step() returns magnitude, scale divides internal ints for display, neg allows negatives
+  const PRESETS=[
+    {id:"small",  group:"Quick start", label:"Add and subtract small numbers (1–20)", start:()=>rnd(10,40), step:()=>rnd(1,20)},
+    {id:"two",    group:"Quick start", label:"Add and subtract 2-digit numbers",      start:()=>rnd(50,99), step:()=>rnd(10,50)},
+    {id:"three",  group:"Quick start", label:"Add and subtract 3-digit numbers",      start:()=>rnd(300,900), step:()=>rnd(100,500)},
+    {id:"mixed",  group:"Quick start", label:"Mixed sizes (units, tens, hundreds)",   start:()=>rnd(100,900), step:()=>{const m=[1,10,100][rnd(0,2)];return rnd(1,9)*m+ (m===1?rnd(0,9):0)}},
+    {id:"tens",   group:"Number",      label:"Multiples of 10 and 100",               start:()=>rnd(1,9)*100+rnd(0,9)*10, step:()=>(Math.random()<.5?rnd(1,9)*10:rnd(1,5)*100)},
+    {id:"nines",  group:"Number",      label:"Adding and subtracting 9, 11, 19, 21 (compensation)", start:()=>rnd(40,200), step:()=>[9,11,19,21,29,31,99,101][rnd(0,7)]},
+    {id:"dec",    group:"Decimals",    label:"Decimals (1 decimal place)",            start:()=>rnd(20,120), step:()=>rnd(2,60), scale:10},
+    {id:"neg",    group:"Directed numbers", label:"Directed numbers (can go below zero)", start:()=>rnd(-10,15), step:()=>rnd(1,18), neg:true}
+  ];
+
+  function fmt(v,scale){
+    const neg=v<0, a=Math.abs(v);
+    let s= scale? (a/scale).toFixed(1).replace(/\.0$/,"") : String(a);
+    return (neg?MINUS:"")+s;
+  }
+  function makeRun(p){
+    const scale=p.scale||1;
+    let val=p.start(); const start=val; const steps=[];
+    for(let i=0;i<10;i++){
+      const n=p.step();
+      let plus=Math.random()<.5;
+      if(!p.neg && !plus && val-n<0) plus=true;
+      val = plus? val+n : val-n;
+      steps.push({plus,n,val});
+    }
+    return {p,scale,start,steps,final:val};
+  }
+
+  // setup
+  const sels=["selA","selB","selC"].map(id=>document.getElementById(id));
+  const defaults=["two","three","mixed"];
+  sels.forEach((s,i)=>{
+    let html="",g="";
+    PRESETS.forEach(p=>{
+      if(p.group!==g){ if(g) html+="</optgroup>"; html+=`<optgroup label="${p.group}">`; g=p.group;}
+      html+=`<option value="${p.id}">${p.label}</option>`;
+    });
+    s.innerHTML=html+"</optgroup>";
+    s.value=defaults[i];
+  });
+
+  const runsEl=document.getElementById("runs");
+  let runs=[], revealed=0;
+
+  function build(){
+    runs=sels.map(s=>makeRun(PRESETS.find(p=>p.id===s.value)));
+    revealed=0; render();
+  }
+  function render(){
+    const L=["A","B","C"];
+    runsEl.innerHTML=runs.map((r,i)=>`
+      <div class="run ${L[i]}">
+        <div class="head"><small>START NUMBER</small><span>${fmt(r.start,r.scale)}</span></div>
+        ${r.steps.map((s,k)=>`<div class="step ${revealed>k?"has-ans":""}"><span class="op">${s.plus?"+":MINUS} ${fmt(s.n,r.scale)}</span><span class="ans ${revealed>k?"show":""}">${fmt(s.val,r.scale)}</span></div>`).join("")}
+        <div class="foot ${revealed>=11?"show":""}"><span class="q">?</span><span class="final">${fmt(r.final,r.scale)}</span></div>
+      </div>`).join("");
+    document.getElementById("key").innerHTML="<h3>Answers</h3>"+runs.map((r,i)=>`Ski Run ${L[i]}: ${fmt(r.final,r.scale)}`).join(" &nbsp;|&nbsp; ");
+  }
+
+  const setup=document.getElementById("setup"), board=document.getElementById("board");
+  function show(){ setup.classList.add("hidden"); board.classList.remove("hidden"); build(); }
+  document.getElementById("go").onclick=show;
+  document.getElementById("goPrint").onclick=()=>{show(); setTimeout(()=>window.print(),150)};
+  document.getElementById("back").onclick=()=>{board.classList.add("hidden"); setup.classList.remove("hidden"); resetTimer()};
+  document.getElementById("again").onclick=build;
+  document.getElementById("print").onclick=()=>window.print();
+  document.getElementById("single").onclick=()=>{ if(revealed<11){revealed++; render();} };
+  document.getElementById("all").onclick=()=>{ revealed=11; render(); };
+  document.getElementById("hide").onclick=()=>{ revealed=0; render(); };
+
+  // timer
+  let t=null, left=180;
+  const timerEl=document.getElementById("timer"), tsel=document.getElementById("tsel");
+  const draw=()=>{timerEl.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0")};
+  function resetTimer(){clearInterval(t);t=null;left=+tsel.value;timerEl.classList.remove("done");draw();document.getElementById("tstart").textContent="⏱ Start"}
+  tsel.onchange=resetTimer;
+  document.getElementById("tstop").onclick=resetTimer;
+  document.getElementById("tstart").onclick=function(){
+    if(t){clearInterval(t);t=null;this.textContent="⏱ Resume";return;}
+    if(left<=0) resetTimer();
+    this.textContent="⏸ Pause";
+    t=setInterval(()=>{left--;draw();if(left<=0){clearInterval(t);t=null;timerEl.classList.add("done");document.getElementById("tstart").textContent="⏱ Start"}},1000);
+  };
+  draw();
+})();
+</script>
+</body>
+</html>

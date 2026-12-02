@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questions to Project – secondary maths</title>
+<style>
+  :root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#f1f5f9;--muted:#94a3b8;--blue:#3b82f6;--amber:#f59e0b;--green:#4ade80}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  button,select,input{font:inherit}
+  .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.5rem .9rem;cursor:pointer;font-weight:600}
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--blue);border-color:var(--blue)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#1c1917}
+  .btn.on{background:var(--blue);border-color:var(--blue)}
+  .hidden{display:none!important}
+  header{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.8rem 1.2rem;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+  header h1{font-size:1.15rem;margin:0 auto 0 0}
+  .seg{display:flex}
+  .seg .btn{border-radius:0}
+  .seg .btn:first-child{border-radius:8px 0 0 8px}
+  .seg .btn:last-child{border-radius:0 8px 8px 0}
+  #title{background:transparent;border:0;border-bottom:1px dashed var(--line);color:var(--text);font-size:1.5rem;font-weight:800;text-align:center;width:100%;padding:.3rem;outline:none}
+  main{padding:1rem 1.5rem 3rem;max-width:1400px;margin:0 auto}
+  .qs{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+  .qs.n2{grid-template-columns:1fr;--fs:2.4rem}
+  .qs.n4{--fs:1.9rem}
+  .qs.n10{--fs:1.25rem;gap:.7rem}
+  .q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1rem 1.3rem;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-height:90px}
+  .q .no{color:var(--muted);font-weight:700;font-size:.9rem;margin-bottom:.2rem}
+  .q .text{font-size:var(--fs);font-weight:600;line-height:1.35}
+  .q .ans{font-size:var(--fs);font-weight:800;color:var(--green);margin-top:.5rem;display:none}
+  .q.open .ans{display:block}
+  .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 .15em;font-size:.9em}
+  .fr>span:first-child{border-bottom:.08em solid currentColor;padding:0 .2em}
+  .fr>span:last-child{padding:0 .2em}
+  .empty{text-align:center;color:var(--muted);margin-top:4rem}
+  /* topic dialog */
+  #dlg{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:20}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column}
+  .modal h2{margin:0;padding:1rem 1.3rem;border-bottom:1px solid var(--line);font-size:1.1rem}
+  .modal .body{overflow:auto;padding:1rem 1.3rem}
+  .modal .foot{padding:.8rem 1.3rem;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:.6rem}
+  .grp{margin-bottom:1.2rem}
+  .grp h3{margin:0 0 .4rem;font-size:1rem;display:flex;gap:.8rem;align-items:center}
+  .grp h3 a{font-size:.75rem;color:var(--blue);cursor:pointer;font-weight:500}
+  .grp label{display:block;padding:.25rem 0;cursor:pointer}
+  .grp input{margin-right:.5rem}
+  @media(max-width:800px){.qs{grid-template-columns:1fr}}
+  @media print{
+    body{background:#fff;color:#000}
+    header,#dlg{display:none!important}
+    .q{background:#fff;border:1px solid #999;break-inside:avoid;cursor:default}
+    .q .ans{display:block!important;color:#047857;font-size:.9rem}
+    .q .text{font-size:1.1rem}
+    #title{border:0;color:#000}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Questions to Project</h1>
+  <button class="btn" id="topics">☰ Topics (<span id="tc">0</span>)</button>
+  <div class="seg" id="seg">
+    <button class="btn" data-n="2">2</button>
+    <button class="btn" data-n="4">4</button>
+    <button class="btn" data-n="10">10</button>
+  </div>
+  <button class="btn" id="toggleAns">Show Answers</button>
+  <button class="btn" id="print">🖨 Print</button>
+  <button class="btn" id="fs">⛶ Full screen</button>
+  <button class="btn amber" id="again">New Questions</button>
+</header>
+
+<main>
+  <input id="title" value="Starter questions" aria-label="Title">
+  <div id="qs" class="qs"></div>
+  <p id="empty" class="empty hidden">Pick at least one topic to generate questions.</p>
+</main>
+
+<div id="dlg" class="hidden">
+  <div class="modal">
+    <h2>Choose question types</h2>
+    <div class="body" id="topicBody"></div>
+    <div class="foot">
+      <button class="btn" id="clear">Clear all</button>
+      <button class="btn primary" id="done">Done</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+/* ---------- helpers ---------- */
+const MINUS="−", TIMES="×", DIV="÷";
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[rnd(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const sgn=(n)=>n<0?MINUS:"";
+const num=n=>(n<0?MINUS:"")+Math.abs(n);
+const money=v=>"£"+(Number.isInteger(v)?v:v.toFixed(2));
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const frAns=(n,d)=>{const g=gcd(n,d);n/=g;d/=g; if(d===1) return String(n);
+  if(n>d){const w=Math.floor(n/d), r=n%d; return r? w+" "+fr(r,d): String(w);} return fr(n,d);};
+const pct=v=>(+v.toFixed(2))+"%";
+const xs=(a)=>a===1?"x":a===-1?MINUS+"x":num(a)+"x";
+const addTerm=(c,suffix="")=>{ // " + 3x" / " − 4"
+  if(c===0) return "";
+  const a=Math.abs(c); return (c>0?" + ":" "+MINUS+" ")+((a===1&&suffix)?"":a)+suffix; };
+const bracketX=p=>`(x ${p>=0?"+":MINUS} ${Math.abs(p)})`;
+const quad=(b,c)=>"x²"+addTerm(b,"x")+addTerm(c);
+
+/* ---------- generators: each returns [questionHTML, answerHTML] ---------- */
+const G={};
+
+// Percentages
+G.pc10=()=>{const q=rnd(2,60)*10;return [`Work out 10% of ${q}`,String(q/10)]};
+G.pcSimple=()=>{const p=pick([5,10,15,20,25,30,40,50,75]);const q=rnd(2,40)*20;return [`Work out ${p}% of ${q}`,String(q*p/100)]};
+G.pcMoney=()=>{const p=pick([5,10,15,20,25,50]);const q=rnd(2,40)*20;return [`Work out ${p}% of ${money(q)}`,money(q*p/100)]};
+G.pcChange=()=>{const p=pick([5,10,15,20,25,30,40]);const q=rnd(2,40)*20;const up=Math.random()<.5;
+  return [`${up?"Increase":"Decrease"} ${money(q)} by ${p}%`,money(q*(1+(up?1:-1)*p/100))]};
+G.pcExpress=()=>{const d=pick([4,5,8,10,20,25,40,50,200]);const n=rnd(1,d-1);return [`Write ${n} out of ${d} as a percentage`,pct(n/d*100)]};
+G.pcOriginal=()=>{const p=pick([10,20,25,50]);const o=rnd(2,40)*20;return [`After a ${p}% increase, a price is ${money(o*(1+p/100))}. Find the original price.`,money(o)]};
+G.pcPercChange=()=>{const p=pick([5,10,15,20,25,30,40,50]);const a=rnd(2,30)*20;const up=Math.random()<.5;const b=a*(1+(up?1:-1)*p/100);
+  return [`A value changes from ${a} to ${b}. Calculate the percentage ${up?"increase":"decrease"}.`,p+"%"]};
+
+// Number
+G.bidmas=()=>{const t=rnd(0,4);let a=rnd(2,9),b=rnd(2,9),c=rnd(2,9);
+  switch(t){
+    case 0:return [`${a} + ${b} ${TIMES} ${c}`,String(a+b*c)];
+    case 1:return [`(${a} + ${b}) ${TIMES} ${c}`,String((a+b)*c)];
+    case 2:{const d=rnd(2,6);return [`${a*d+b} ${MINUS} ${a*d} ${DIV} ${d} ${TIMES} ${c}`.replace(/.*/,`${a*d+rnd(10,30)} ${MINUS} ${a*d} ${DIV} ${d}`),null]}
+    case 3:return [`${a}² + ${b} ${TIMES} ${c}`,String(a*a+b*c)];
+    default:{const s=a+b+c;return [`${s*3} ${DIV} (${a} + ${b} + ${c}) + ${rnd(2,9)}`,null]}
+  }};
+// BIDMAS needs evaluated answers for cases with random extras; wrap with eval of the displayed text
+const origBidmas=G.bidmas;
+G.bidmas=()=>{
+  for(let i=0;i<50;i++){
+    const [q]=origBidmas();
+    const expr=q.replace(new RegExp(TIMES,"g"),"*").replace(new RegExp(DIV,"g"),"/").replace(new RegExp(MINUS,"g"),"-").replace(/(\d+)²/g,"($1*$1)");
+    const v=Function('"use strict";return ('+expr+')')();
+    if(Number.isInteger(v)&&v>0) return [q,String(v)];
+  }
+  return ["3 + 4 "+TIMES+" 5","23"];
+};
+G.fracAddSame=()=>{const d=rnd(5,12);const a=rnd(1,d-1),b=rnd(1,d-1);return [`${fr(a,d)} + ${fr(b,d)}`,frAns(a+b,d)]};
+G.fracAddDiff=()=>{const pairs=[[2,3],[2,5],[3,4],[3,5],[4,5],[2,7],[3,8],[4,3],[6,4],[5,10]];const [d1,d2]=pick(pairs);
+  const a=rnd(1,d1-1),b=rnd(1,d2-1);const add=Math.random()<.65;
+  const L=d1*d2/gcd(d1,d2);const n1=a*L/d1,n2=b*L/d2;
+  if(!add&&n1<=n2) return G.fracAddDiff();
+  return [`${fr(a,d1)} ${add?"+":MINUS} ${fr(b,d2)}`,frAns(add?n1+n2:n1-n2,L)]};
+G.fracOf=()=>{const d=pick([3,4,5,6,8,10]);const n=rnd(1,d-1);const q=d*rnd(2,12);return [`Work out ${fr(n,d)} of ${q}`,String(q/d*n)]};
+G.fracMult=()=>{const d1=rnd(2,7),d2=rnd(2,7),a=rnd(1,d1-1),b=rnd(1,d2-1);return [`${fr(a,d1)} ${TIMES} ${fr(b,d2)}`,frAns(a*b,d1*d2)]};
+G.directed=()=>{const t=rnd(0,3);const a=rnd(2,15),b=rnd(2,15);
+  switch(t){
+    case 0:return [`${MINUS}${a} + ${b}`,num(-a+b)];
+    case 1:return [`${a} ${MINUS} (${MINUS}${b})`,String(a+b)];
+    case 2:return [`${MINUS}${a} ${MINUS} ${b}`,num(-a-b)];
+    default:{const c=rnd(2,9),d=rnd(2,9);const sA=Math.random()<.5?-1:1,sB=Math.random()<.5?-1:1;
+      return [`${num(sA*c)} ${TIMES} ${sB<0?"("+MINUS+d+")":d}`,num(sA*sB*c*d)]}
+  }};
+G.indices=()=>{const t=rnd(0,3);const b=pick([2,3,5,7,"x","a"]);const p=rnd(2,8),q=rnd(2,6);
+  switch(t){
+    case 0:return [`Write as a single power: ${b}<sup>${p}</sup> ${TIMES} ${b}<sup>${q}</sup>`,`${b}<sup>${p+q}</sup>`];
+    case 1:return [`Write as a single power: ${b}<sup>${p+q}</sup> ${DIV} ${b}<sup>${q}</sup>`,`${b}<sup>${p}</sup>`];
+    case 2:{const r=rnd(2,4);return [`Write as a single power: (${b}<sup>${q}</sup>)<sup>${r}</sup>`,`${b}<sup>${q*r}</sup>`]}
+    default:{const a=pick([2,3,4,5]),e=pick([2,3,4]);return [`Work out ${a}<sup>${e}</sup>`,String(Math.pow(a,e))]}
+  }};
+
+// Algebra
+G.solve=()=>{const t=rnd(0,2);const x=rnd(-4,12)||3;const a=rnd(2,9),b=rnd(1,15);
+  if(t===0) return [`Solve ${a}x + ${b} = ${a*x+b}`,`x = ${num(x)}`];
+  if(t===1) return [`Solve ${a}x ${MINUS} ${b} = ${a*x-b}`,`x = ${num(x)}`];
+  const xx=rnd(1,10)*a; return [`Solve ${fr("x",a)} + ${b} = ${xx/a+b}`,`x = ${xx}`];};
+G.solveBoth=()=>{const x=rnd(1,10);const a=rnd(3,8),c=rnd(1,a-1);const b=rnd(1,12);const d=a*x+b-c*x;
+  return [`Solve ${a}x + ${b} = ${c}x + ${d}`.replace(/^/,""),`x = ${x}`].map((s,i)=>i===0?`Solve ${a}x + ${b} = ${c===1?"":c}x + ${d}`:s)};
+G.expand1=()=>{const a=rnd(2,9),b=rnd(1,6),c=rnd(1,9);const plus=Math.random()<.6;
+  return [`Expand ${a}(${b===1?"":b}x ${plus?"+":MINUS} ${c})`,`${a*b}x ${plus?"+":MINUS} ${a*c}`]};
+G.expand2=()=>{const p=rnd(-8,8)||2,q=rnd(-8,8)||3;return [`Expand and simplify ${bracketX(p)}${bracketX(q)}`,quad(p+q,p*q)]};
+G.factorise=()=>{const p=rnd(-9,9)||4,q=rnd(-9,9)||2;return [`Factorise ${quad(p+q,p*q)}`,`${bracketX(p)}${bracketX(q)}`]};
+G.factorise1=()=>{const g=rnd(2,7),a=rnd(1,6),b=rnd(1,9);if(gcd(a,b)!==1) return G.factorise1();return [`Factorise fully ${g*a}x + ${g*b}`,`${g}(${a===1?"":a}x + ${b})`]};
+G.nth=()=>{const a=rnd(-3,12),d=rnd(2,9);const s=[...Array(5)].map((_,i)=>a+i*d);const c=a-d;
+  return [`Find the nth term of the sequence: ${s.map(num).join(", ")}, …`,`${d}n${addTerm(c)}`]};
+G.subst=()=>{const a=rnd(2,6),b=rnd(2,6),x=rnd(2,7),y=rnd(-6,-1);
+  return [`Work out the value of ${a}x + ${b}y when x = ${x} and y = ${MINUS}${Math.abs(y)}`,num(a*x+b*y)]};
+
+// Ratio and proportion
+G.ratioSimplify=()=>{const a=rnd(1,8),b=rnd(1,8);if(gcd(a,b)!==1||a===b) return G.ratioSimplify();const k=rnd(2,9);return [`Simplify the ratio ${a*k} : ${b*k}`,`${a} : ${b}`]};
+G.ratioShare=()=>{const a=rnd(1,6),b=rnd(1,6);if(a===b||gcd(a,b)!==1) return G.ratioShare();const k=rnd(2,12);const tot=(a+b)*k;
+  return [`Share ${money(tot)} in the ratio ${a} : ${b}`,`${money(a*k)} and ${money(b*k)}`]};
+G.ratioMissing=()=>{const a=rnd(2,7),b=rnd(2,9);if(a===b) return G.ratioMissing();const k=rnd(2,9);
+  return [`Red : blue = ${a} : ${b}. There are ${a*k} red counters. How many blue counters are there?`,String(b*k)]};
+G.recipe=()=>{const n=pick([4,6,8]),m=pick([2,3,10,12,16]);const per=pick([25,50,75,100]);const flour=per*n;
+  return [`A recipe for ${n} people uses ${flour} g of flour. How much flour is needed for ${m} people?`,`${per*m} g`]};
+G.unitary=()=>{const n=rnd(3,8),m=rnd(2,12);if(m===n) return G.unitary();const unit=pick([0.5,0.8,1.2,1.5,2,2.5,3,4]);
+  return [`${n} pens cost ${money(+(unit*n).toFixed(2))}. How much do ${m} pens cost?`,money(+(unit*m).toFixed(2))]};
+
+/* ---------- topic registry ---------- */
+const TOPICS=[
+ {group:"Percentages",items:[
+  ["pc10","10% of a quantity"],["pcSimple","Percentage of a quantity (non-calculator)"],["pcMoney","Percentage of an amount – money"],
+  ["pcChange","Increase / decrease by a percentage"],["pcExpress","Express as a percentage"],
+  ["pcPercChange","Calculate a percentage change"],["pcOriginal","Find the original value (reverse percentages)"]]},
+ {group:"Number & arithmetic",items:[
+  ["bidmas","BIDMAS"],["fracAddSame","Adding fractions – same denominator"],["fracAddDiff","Adding / subtracting fractions"],
+  ["fracMult","Multiplying fractions"],["fracOf","Fraction of an amount"],["directed","Directed numbers"],["indices","Indices"]]},
+ {group:"Algebra",items:[
+  ["solve","Solving one-step and two-step equations"],["solveBoth","Equations with x on both sides"],
+  ["expand1","Expanding one bracket"],["expand2","Expanding two brackets"],["factorise1","Factorising – common factor"],
+  ["factorise","Factorising x² + bx + c"],["nth","nth term of a linear sequence"],["subst","Substitution"]]},
+ {group:"Ratio & proportion",items:[
+  ["ratioSimplify","Simplifying ratios"],["ratioShare","Sharing in a ratio"],["ratioMissing","Finding a missing quantity in a ratio"],
+  ["recipe","Scaling a recipe"],["unitary","Unitary method"]]}
+];
+const ALL=TOPICS.flatMap(g=>g.items.map(i=>i[0]));
+
+/* ---------- state ---------- */
+const $=id=>document.getElementById(id);
+let selected=new Set(["pcSimple","pcChange","bidmas","solve","expand1","ratioShare"]);
+let count=4, showAll=false;
+try{
+  const s=JSON.parse(localStorage.getItem("qp-state")||"null");
+  if(s){ selected=new Set(s.sel.filter(x=>ALL.includes(x))); count=[2,4,10].includes(s.count)?s.count:4; }
+}catch(e){}
+const save=()=>{try{localStorage.setItem("qp-state",JSON.stringify({sel:[...selected],count}))}catch(e){}};
+
+/* ---------- render ---------- */
+function generate(){
+  const box=$("qs"), ids=[...selected];
+  $("tc").textContent=ids.length;
+  $("empty").classList.toggle("hidden",ids.length>0);
+  box.className="qs n"+count;
+  if(!ids.length){box.innerHTML="";return}
+  const order=[]; // cycle through shuffled selection so every chosen topic appears before repeats
+  while(order.length<count){ order.push(...ids.slice().sort(()=>Math.random()-.5)); }
+  const seen=new Set(), out=[];
+  for(let i=0;i<count;i++){
+    let r,tries=0;
+    do{ r=G[order[i]](); tries++; }while(seen.has(r[0])&&tries<25);
+    seen.add(r[0]); out.push(r);
+  }
+  box.innerHTML=out.map((r,i)=>`<div class="q ${showAll?"open":""}"><div class="no">${i+1}</div><div class="text">${r[0]}</div><div class="ans">${r[1]}</div></div>`).join("");
+  box.querySelectorAll(".q").forEach(el=>el.onclick=()=>el.classList.toggle("open"));
+}
+function setCount(n){count=n;document.querySelectorAll("#seg .btn").forEach(b=>b.classList.toggle("on",+b.dataset.n===n));save();generate()}
+
+/* ---------- topic dialog ---------- */
+function buildDialog(){
+  $("topicBody").innerHTML=TOPICS.map((g,gi)=>`
+    <div class="grp"><h3>${g.group}<a data-all="${gi}">select all</a><a data-none="${gi}">none</a></h3>
+    ${g.items.map(([id,label])=>`<label><input type="checkbox" data-id="${id}" ${selected.has(id)?"checked":""}>${label}</label>`).join("")}</div>`).join("");
+  $("topicBody").querySelectorAll("input").forEach(cb=>cb.onchange=()=>{cb.checked?selected.add(cb.dataset.id):selected.delete(cb.dataset.id)});
+  $("topicBody").querySelectorAll("[data-all],[data-none]").forEach(a=>a.onclick=()=>{
+    const gi=a.dataset.all??a.dataset.none, on=a.dataset.all!==undefined;
+    TOPICS[gi].items.forEach(([id])=>on?selected.add(id):selected.delete(id)); buildDialog();});
+}
+$("topics").onclick=()=>{buildDialog();$("dlg").classList.remove("hidden")};
+$("clear").onclick=()=>{selected.clear();buildDialog()};
+$("done").onclick=()=>{$("dlg").classList.add("hidden");save();generate()};
+
+/* ---------- buttons ---------- */
+$("again").onclick=generate;
+$("toggleAns").onclick=()=>{
+  showAll=!showAll;
+  document.querySelectorAll(".q").forEach(q=>q.classList.toggle("open",showAll));
+  $("toggleAns").textContent=showAll?"Hide Answers":"Show Answers";
+};
+$("print").onclick=()=>window.print();
+$("fs").onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen(); };
+document.querySelectorAll("#seg .btn").forEach(b=>b.onclick=()=>setCount(+b.dataset.n));
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="INPUT") return;
+  if(e.key===" "||e.key==="Enter"){ if(!$("dlg").classList.contains("hidden")) return; e.preventDefault(); $("toggleAns").click(); }
+  if(e.key==="n"||e.key==="N") generate();
+});
+
+setCount(count);
+})();
+</script>
+</body>
+</html>

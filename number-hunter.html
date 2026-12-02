@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Number Detectives – starter challenge</title>
+<style>
+  :root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#f1f5f9;--muted:#94a3b8;--blue:#3b82f6;--amber:#f59e0b}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+  button{font:inherit}
+  .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700}
+  .btn.primary{background:var(--blue);border-color:var(--blue)}
+  .btn.amber{background:var(--amber);border-color:var(--amber);color:#1c1917}
+  .hidden{display:none!important}
+  #intro{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
+  .card{background:linear-gradient(145deg,#1e293b,#0f172a);border:1px solid var(--line);border-radius:16px;padding:2rem;width:min(480px,100%)}
+  .card h1{margin:0 0 1.2rem;text-align:center;font-size:1.5rem}
+  .how{display:flex;gap:.9rem;align-items:flex-start;margin:1rem 0;font-size:.95rem;line-height:1.4}
+  .how b{flex:none;width:28px;height:28px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center}
+  .actions{display:flex;gap:.8rem;margin-top:1.4rem}
+  .actions .btn{flex:1}
+  #game{padding:1rem;max-width:1100px;margin:0 auto}
+  .top{display:flex;justify-content:flex-end;gap:.5rem}
+  h2{text-align:center;margin:.2rem 0 .1rem}
+  .sub{text-align:center;color:var(--muted);margin:0 0 1rem}
+  .layout{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2rem;align-items:stretch}
+  .side{display:grid;grid-template-rows:1fr 1fr;gap:1rem}
+  .rule{background:#f1f5f9;color:#0f172a;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;
+        font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:800;padding:1rem;min-height:130px;cursor:pointer;user-select:none;line-height:1.25}
+  .rule.covered{background:#334155;color:#cbd5e1;font-size:1rem;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(5,clamp(52px,7vw,84px));gap:6px;align-content:center}
+  .cell{aspect-ratio:1;background:#fff;color:#0f172a;border-radius:10px;display:flex;align-items:center;justify-content:center;
+        font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:800;cursor:pointer;position:relative;user-select:none;border:0}
+  .cell.x{background:#475569;color:#94a3b8}
+  .cell.x::after{content:"";position:absolute;inset:8px;background:linear-gradient(to top right,transparent calc(50% - 2px),#ef4444 50%,transparent calc(50% + 2px)),
+        linear-gradient(to bottom right,transparent calc(50% - 2px),#ef4444 50%,transparent calc(50% + 2px))}
+  .cell.keep{outline:4px solid #22c55e}
+  .foot{display:flex;flex-direction:column;align-items:center;gap:.7rem;margin-top:1rem}
+  .foot small{color:var(--muted);cursor:pointer;text-decoration:underline}
+  #target{font-size:2rem;font-weight:800;min-height:2.4rem}
+  .row{display:flex;gap:.6rem}
+  @media(max-width:800px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr;grid-template-rows:auto}.grid{justify-content:center}}
+  @media print{body{background:#fff;color:#000}.top,.foot .row{display:none}}
+</style>
+</head>
+<body>
+
+<div id="intro">
+  <div class="card">
+    <h1>🔍 Number Detectives</h1>
+    <div class="how"><b>1</b><span>Students start with a 1 to 25 number grid.</span></div>
+    <div class="how"><b>2</b><span>Reveal the instruction cards and cross out every number that matches any rule.</span></div>
+    <div class="how"><b>3</b><span>Add up the numbers left to get the target number.</span></div>
+    <div class="actions">
+      <button class="btn primary" id="showAll">Show All Cards</button>
+      <button class="btn" id="manual">Reveal Cards Manually</button>
+    </div>
+  </div>
+</div>
+
+<div id="game" class="hidden">
+  <div class="top">
+    <button class="btn" id="help" title="Show / hide instructions">?</button>
+    <button class="btn amber" id="newc">New Challenge</button>
+  </div>
+  <h2>Number Detectives Challenge</h2>
+  <p class="sub">Cross out all the numbers which are:</p>
+  <div class="layout">
+    <div class="side" id="left"></div>
+    <div class="grid" id="grid"></div>
+    <div class="side" id="right"></div>
+  </div>
+  <div class="foot">
+    <div id="target"></div>
+    <div class="row">
+      <button class="btn primary" id="tbtn">Show Target</button>
+      <button class="btn" id="abtn">Show Answer</button>
+      <button class="btn" id="reset">Reset Grid</button>
+    </div>
+    <small id="revealAll">Reveal all cards</small>
+  </div>
+</div>
+
+<script>
+(function(){
+  const N=25;
+  const isPrime=n=>n>1&&[...Array(n-2)].every((_,i)=>n%(i+2));
+  const sq=n=>Number.isInteger(Math.sqrt(n));
+  const cube=n=>[1,8,27].includes(n);
+  const tri=n=>[1,3,6,10,15,21].includes(n);
+  const fib=n=>[1,2,3,5,8,13,21].includes(n);
+  const ds=n=>String(n).split("").reduce((a,b)=>a+ +b,0);
+  const RULES=[
+    ["Odd numbers",n=>n%2===1],
+    ["Even numbers",n=>n%2===0],
+    ["Multiples of 3",n=>n%3===0],
+    ["Multiples of 4",n=>n%4===0],
+    ["Multiples of 5",n=>n%5===0],
+    ["Multiples of 6",n=>n%6===0],
+    ["Multiples of 7",n=>n%7===0],
+    ["Prime numbers",isPrime],
+    ["Square numbers",sq],
+    ["Cube numbers",cube],
+    ["Triangular numbers",tri],
+    ["Fibonacci numbers",fib],
+    ["Factors of 24",n=>24%n===0],
+    ["Factors of 30",n=>30%n===0],
+    ["1 less than a multiple of 6",n=>n%6===5],
+    ["1 more than a multiple of 4",n=>n%4===1],
+    ["2 digit numbers with a digit sum greater than 5",n=>n>=10&&ds(n)>5],
+    ["Numbers containing the digit 1",n=>String(n).includes("1")],
+    ["Greater than 20",n=>n>20],
+    ["Less than 8",n=>n<8]
+  ];
+
+  let chal=null, covered=false;
+  const $=id=>document.getElementById(id);
+
+  function make(){
+    for(let tries=0;tries<5000;tries++){
+      const idx=[...RULES.keys()].sort(()=>Math.random()-.5).slice(0,4);
+      const rules=idx.map(i=>RULES[i]);
+      // avoid contradictory pair like odd+even
+      const labels=rules.map(r=>r[0]);
+      if(labels.includes("Odd numbers")&&labels.includes("Even numbers")) continue;
+      const nums=[...Array(N)].map((_,i)=>i+1);
+      const removedBy=nums.map(n=>rules.filter(r=>r[1](n)).length);
+      const keep=nums.filter((n,i)=>removedBy[i]===0);
+      if(keep.length<4||keep.length>10) continue;
+      // each rule must remove at least one number that no other rule removes
+      const unique=rules.every(r=>nums.some((n,i)=>r[1](n)&&removedBy[i]===1));
+      if(!unique) continue;
+      return {rules,keep,target:keep.reduce((a,b)=>a+b,0)};
+    }
+    // fallback
+    const rules=[RULES[0],RULES[3],RULES[14],RULES[16]];
+    const keep=[...Array(N)].map((_,i)=>i+1).filter(n=>!rules.some(r=>r[1](n)));
+    return {rules,keep,target:keep.reduce((a,b)=>a+b,0)};
+  }
+
+  function render(){
+    ["left","right"].forEach((side,s)=>{
+      $(side).innerHTML=[0,1].map(k=>{
+        const i=s*2+k;
+        return `<div class="rule ${covered?"covered":""}" data-i="${i}">${covered?"Click to reveal":chal.rules[i][0]}</div>`;
+      }).join("");
+    });
+    document.querySelectorAll(".rule").forEach(el=>el.onclick=()=>{
+      if(!el.classList.contains("covered")) return;
+      el.classList.remove("covered"); el.textContent=chal.rules[+el.dataset.i][0];
+    });
+    $("grid").innerHTML=[...Array(N)].map((_,i)=>`<button class="cell" data-n="${i+1}">${i+1}</button>`).join("");
+    document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>c.classList.toggle("x"));
+    $("target").textContent="";
+  }
+  function start(manual){
+    covered=manual; chal=make(); render();
+    $("intro").classList.add("hidden"); $("game").classList.remove("hidden");
+  }
+  $("showAll").onclick=()=>start(false);
+  $("manual").onclick=()=>start(true);
+  $("newc").onclick=()=>{chal=make();render()};
+  $("help").onclick=()=>{$("game").classList.add("hidden");$("intro").classList.remove("hidden")};
+  $("reset").onclick=()=>{document.querySelectorAll(".cell").forEach(c=>c.classList.remove("x","keep"));$("target").textContent=""};
+  $("tbtn").onclick=()=>{$("target").textContent="Target: "+chal.target};
+  $("abtn").onclick=()=>{
+    document.querySelectorAll(".cell").forEach(c=>{
+      const n=+c.dataset.n, keep=chal.keep.includes(n);
+      c.classList.toggle("x",!keep); c.classList.toggle("keep",keep);
+    });
+    $("target").textContent=chal.keep.join(" + ")+" = "+chal.target;
+  };
+  $("revealAll").onclick=()=>{covered=false;
+    document.querySelectorAll(".rule").forEach(el=>{el.classList.remove("covered");el.textContent=chal.rules[+el.dataset.i][0]})};
+})();
+</script>
+</body>
+</html>
