@@ -1,179 +1,32 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Number Hunter – starter challenge</title>
+<meta name="robots" content="noindex">
+<title>Number Hunter (locked)</title>
 <style>
-  :root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#f1f5f9;--muted:#94a3b8;--blue:#3b82f6;--amber:#f59e0b}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
-  button{font:inherit}
-  .btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:.55rem 1rem;cursor:pointer;font-weight:700}
-  .btn.primary{background:var(--blue);border-color:var(--blue)}
-  .btn.amber{background:var(--amber);border-color:var(--amber);color:#1c1917}
-  .hidden{display:none!important}
-  #intro{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem}
-  .card{background:linear-gradient(145deg,#1e293b,#0f172a);border:1px solid var(--line);border-radius:16px;padding:2rem;width:min(480px,100%)}
-  .card h1{margin:0 0 1.2rem;text-align:center;font-size:1.5rem}
-  .how{display:flex;gap:.9rem;align-items:flex-start;margin:1rem 0;font-size:.95rem;line-height:1.4}
-  .how b{flex:none;width:28px;height:28px;border-radius:50%;background:#2563eb;display:flex;align-items:center;justify-content:center}
-  .actions{display:flex;gap:.8rem;margin-top:1.4rem}
-  .actions .btn{flex:1}
-  #game{padding:1rem;max-width:1100px;margin:0 auto}
-  .top{display:flex;justify-content:flex-end;gap:.5rem}
-  h2{text-align:center;margin:.2rem 0 .1rem}
-  .sub{text-align:center;color:var(--muted);margin:0 0 1rem}
-  .layout{display:grid;grid-template-columns:1fr auto 1fr;gap:1.2rem;align-items:stretch}
-  .side{display:grid;grid-template-rows:1fr 1fr;gap:1rem}
-  .rule{background:#f1f5f9;color:#0f172a;border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;
-        font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:800;padding:1rem;min-height:130px;cursor:pointer;user-select:none;line-height:1.25}
-  .rule.covered{background:#334155;color:#cbd5e1;font-size:1rem;font-weight:600}
-  .grid{display:grid;grid-template-columns:repeat(5,clamp(52px,7vw,84px));gap:6px;align-content:center}
-  .cell{aspect-ratio:1;background:#fff;color:#0f172a;border-radius:10px;display:flex;align-items:center;justify-content:center;
-        font-size:clamp(1.1rem,2.4vw,1.8rem);font-weight:800;cursor:pointer;position:relative;user-select:none;border:0}
-  .cell.x{background:#475569;color:#94a3b8}
-  .cell.x::after{content:"";position:absolute;inset:8px;background:linear-gradient(to top right,transparent calc(50% - 2px),#ef4444 50%,transparent calc(50% + 2px)),
-        linear-gradient(to bottom right,transparent calc(50% - 2px),#ef4444 50%,transparent calc(50% + 2px))}
-  .cell.keep{outline:4px solid #22c55e}
-  .foot{display:flex;flex-direction:column;align-items:center;gap:.7rem;margin-top:1rem}
-  .foot small{color:var(--muted);cursor:pointer;text-decoration:underline}
-  #target{font-size:2rem;font-weight:800;min-height:2.4rem}
-  .row{display:flex;gap:.6rem}
-  @media(max-width:800px){.layout{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr;grid-template-rows:auto}.grid{justify-content:center}}
-  @media print{body{background:#fff;color:#000}.top,.foot .row{display:none}}
-</style>
-</head>
-<body>
-
-<div id="intro">
-  <div class="card">
-    <h1>🎯 Number Hunter</h1>
-    <div class="how"><b>1</b><span>Students start with a 1 to 25 number grid.</span></div>
-    <div class="how"><b>2</b><span>Reveal the instruction cards and cross out every number that matches any rule.</span></div>
-    <div class="how"><b>3</b><span>Add up the numbers left to get the target number.</span></div>
-    <div class="actions">
-      <button class="btn primary" id="showAll">Show All Cards</button>
-      <button class="btn" id="manual">Reveal Cards Manually</button>
-    </div>
-  </div>
-</div>
-
-<div id="game" class="hidden">
-  <div class="top">
-    <button class="btn" id="help" title="Show / hide instructions">?</button>
-    <button class="btn amber" id="newc">New Challenge</button>
-  </div>
-  <h2>Number Hunter Challenge</h2>
-  <p class="sub">Cross out all the numbers which are:</p>
-  <div class="layout">
-    <div class="side" id="left"></div>
-    <div class="grid" id="grid"></div>
-    <div class="side" id="right"></div>
-  </div>
-  <div class="foot">
-    <div id="target"></div>
-    <div class="row">
-      <button class="btn primary" id="tbtn">Show Target</button>
-      <button class="btn" id="abtn">Show Answer</button>
-      <button class="btn" id="reset">Reset Grid</button>
-    </div>
-    <small id="revealAll">Reveal all cards</small>
-  </div>
-</div>
-
+ body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#f1f5f9;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+ form{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:2rem;width:min(360px,90vw);text-align:center}
+ h1{font-size:1.2rem;margin:0 0 .3rem}p{color:#94a3b8;margin:.2rem 0 1.2rem;font-size:.9rem}
+ input,button{font:inherit;width:100%;padding:.7rem;border-radius:8px;border:0;margin-top:.6rem}
+ input{background:#fff;color:#0f172a}button{background:#3b82f6;color:#fff;font-weight:700;cursor:pointer}
+ #err{color:#f87171;min-height:1.2rem;margin-top:.7rem;font-size:.9rem}
+</style></head><body>
+<form id="f"><h1>🔒 Number Hunter</h1><p>Enter the password to open this page.</p>
+<input id="pw" type="password" autocomplete="current-password" placeholder="Password" autofocus>
+<button type="submit">Unlock</button><div id="err"></div></form>
 <script>
-(function(){
-  const N=25;
-  const isPrime=n=>n>1&&[...Array(n-2)].every((_,i)=>n%(i+2));
-  const sq=n=>Number.isInteger(Math.sqrt(n));
-  const cube=n=>[1,8,27].includes(n);
-  const tri=n=>[1,3,6,10,15,21].includes(n);
-  const fib=n=>[1,2,3,5,8,13,21].includes(n);
-  const ds=n=>String(n).split("").reduce((a,b)=>a+ +b,0);
-  const RULES=[
-    ["Odd numbers",n=>n%2===1],
-    ["Even numbers",n=>n%2===0],
-    ["Multiples of 3",n=>n%3===0],
-    ["Multiples of 4",n=>n%4===0],
-    ["Multiples of 5",n=>n%5===0],
-    ["Multiples of 6",n=>n%6===0],
-    ["Multiples of 7",n=>n%7===0],
-    ["Prime numbers",isPrime],
-    ["Square numbers",sq],
-    ["Cube numbers",cube],
-    ["Triangular numbers",tri],
-    ["Fibonacci numbers",fib],
-    ["Factors of 24",n=>24%n===0],
-    ["Factors of 30",n=>30%n===0],
-    ["1 less than a multiple of 6",n=>n%6===5],
-    ["1 more than a multiple of 4",n=>n%4===1],
-    ["2 digit numbers with a digit sum greater than 5",n=>n>=10&&ds(n)>5],
-    ["Numbers containing the digit 1",n=>String(n).includes("1")],
-    ["Greater than 20",n=>n>20],
-    ["Less than 8",n=>n<8]
-  ];
-
-  let chal=null, covered=false;
-  const $=id=>document.getElementById(id);
-
-  function make(){
-    for(let tries=0;tries<5000;tries++){
-      const idx=[...RULES.keys()].sort(()=>Math.random()-.5).slice(0,4);
-      const rules=idx.map(i=>RULES[i]);
-      // avoid contradictory pair like odd+even
-      const labels=rules.map(r=>r[0]);
-      if(labels.includes("Odd numbers")&&labels.includes("Even numbers")) continue;
-      const nums=[...Array(N)].map((_,i)=>i+1);
-      const removedBy=nums.map(n=>rules.filter(r=>r[1](n)).length);
-      const keep=nums.filter((n,i)=>removedBy[i]===0);
-      if(keep.length<4||keep.length>10) continue;
-      // each rule must remove at least one number that no other rule removes
-      const unique=rules.every(r=>nums.some((n,i)=>r[1](n)&&removedBy[i]===1));
-      if(!unique) continue;
-      return {rules,keep,target:keep.reduce((a,b)=>a+b,0)};
-    }
-    // fallback
-    const rules=[RULES[0],RULES[3],RULES[14],RULES[16]];
-    const keep=[...Array(N)].map((_,i)=>i+1).filter(n=>!rules.some(r=>r[1](n)));
-    return {rules,keep,target:keep.reduce((a,b)=>a+b,0)};
-  }
-
-  function render(){
-    ["left","right"].forEach((side,s)=>{
-      $(side).innerHTML=[0,1].map(k=>{
-        const i=s*2+k;
-        return `<div class="rule ${covered?"covered":""}" data-i="${i}">${covered?"Click to reveal":chal.rules[i][0]}</div>`;
-      }).join("");
-    });
-    document.querySelectorAll(".rule").forEach(el=>el.onclick=()=>{
-      if(!el.classList.contains("covered")) return;
-      el.classList.remove("covered"); el.textContent=chal.rules[+el.dataset.i][0];
-    });
-    $("grid").innerHTML=[...Array(N)].map((_,i)=>`<button class="cell" data-n="${i+1}">${i+1}</button>`).join("");
-    document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>c.classList.toggle("x"));
-    $("target").textContent="";
-  }
-  function start(manual){
-    covered=manual; chal=make(); render();
-    $("intro").classList.add("hidden"); $("game").classList.remove("hidden");
-  }
-  $("showAll").onclick=()=>start(false);
-  $("manual").onclick=()=>start(true);
-  $("newc").onclick=()=>{chal=make();render()};
-  $("help").onclick=()=>{$("game").classList.add("hidden");$("intro").classList.remove("hidden")};
-  $("reset").onclick=()=>{document.querySelectorAll(".cell").forEach(c=>c.classList.remove("x","keep"));$("target").textContent=""};
-  $("tbtn").onclick=()=>{$("target").textContent="Target: "+chal.target};
-  $("abtn").onclick=()=>{
-    document.querySelectorAll(".cell").forEach(c=>{
-      const n=+c.dataset.n, keep=chal.keep.includes(n);
-      c.classList.toggle("x",!keep); c.classList.toggle("keep",keep);
-    });
-    $("target").textContent=chal.keep.join(" + ")+" = "+chal.target;
-  };
-  $("revealAll").onclick=()=>{covered=false;
-    document.querySelectorAll(".rule").forEach(el=>{el.classList.remove("covered");el.textContent=chal.rules[+el.dataset.i][0]})};
-})();
-</script>
-</body>
-</html>
+const P="V0Ay6yF9qr8MapfhCdRTvw==.7ARIo+021ZIwv/Ej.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";
+const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+document.getElementById("f").onsubmit=async e=>{
+  e.preventDefault();
+  const err=document.getElementById("err"); err.textContent="";
+  if(!(window.crypto&&crypto.subtle)){err.textContent="This browser can't decrypt here. Try Chrome, Edge, Firefox or Safari.";return}
+  const [salt,iv,ct]=P.split(".").map(b);
+  try{
+    const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(document.getElementById("pw").value),"PBKDF2",false,["deriveKey"]);
+    const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:600000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+    const html=new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv},key,ct));
+    document.open();document.write(html);document.close();
+  }catch(x){err.textContent="Incorrect password.";}
+};
+</script></body></html>
