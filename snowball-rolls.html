@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ski Runs – mental arithmetic starter</title>
+<title>Snowball Rolls – mental arithmetic starter</title>
 <style>
   :root{--bg:#0f172a;--panel:#1e293b;--line:#334155;--text:#f1f5f9;--muted:#94a3b8;--blue:#3b82f6;--amber:#f59e0b;
         --c1:#d1fae5;--c2:#fef3c7;--c3:#fce7f3}
@@ -65,10 +65,10 @@
 
 <div id="setup">
   <div class="card">
-    <h1>⛷️ Ski Run Maker</h1>
-    <div class="row"><label for="selA">Ski Run A</label><select id="selA"></select></div>
-    <div class="row"><label for="selB">Ski Run B</label><select id="selB"></select></div>
-    <div class="row"><label for="selC">Ski Run C</label><select id="selC"></select></div>
+    <h1>⛄ Snowball Roll Maker</h1>
+    <div class="row"><label for="selA">Roll A</label><select id="selA"></select></div>
+    <div class="row"><label for="selB">Roll B</label><select id="selB"></select></div>
+    <div class="row"><label for="selC">Roll C</label><select id="selC"></select></div>
     <div class="actions">
       <button class="btn primary" id="go">▶ Project</button>
       <button class="btn" id="goPrint">🖨 Print</button>
@@ -79,7 +79,7 @@
 
 <div id="board" class="hidden">
   <div class="bar">
-    <span class="title">Ski Runs</span>
+    <span class="title">Snowball Rolls</span>
     <select id="tsel" class="btn" title="Timer length">
       <option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="300">5 min</option><option value="600">10 min</option>
     </select>
@@ -160,7 +160,7 @@
         ${r.steps.map((s,k)=>`<div class="step ${revealed>k?"has-ans":""}"><span class="op">${s.plus?"+":MINUS} ${fmt(s.n,r.scale)}</span><span class="ans ${revealed>k?"show":""}">${fmt(s.val,r.scale)}</span></div>`).join("")}
         <div class="foot ${revealed>=11?"show":""}"><span class="q">?</span><span class="final">${fmt(r.final,r.scale)}</span></div>
       </div>`).join("");
-    document.getElementById("key").innerHTML="<h3>Answers</h3>"+runs.map((r,i)=>`Ski Run ${L[i]}: ${fmt(r.final,r.scale)}`).join(" &nbsp;|&nbsp; ");
+    document.getElementById("key").innerHTML="<h3>Answers</h3>"+runs.map((r,i)=>`Snowball Roll ${L[i]}: ${fmt(r.final,r.scale)}`).join(" &nbsp;|&nbsp; ");
   }
 
   const setup=document.getElementById("setup"), board=document.getElementById("board");
